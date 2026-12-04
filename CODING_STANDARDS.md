@@ -25,8 +25,9 @@ Review-time standards for LNReader plugins and repository tooling. Automated che
 
 ## GitHub workflows & scripts
 
+- **Live-issue & concurrency safety**: Auto-close workflows (`issue_moderator.yml`) must fetch the live GitHub issue before deciding to close.
 - **Managed label reconciliation & concurrency**: Workflows triggered on `issues.edited` or `issues.labeled` that apply managed labels (`language: *`, `plugin: *`, `severity: *`) must reconcile (`add`/`remove`) against an explicit `MANAGED_*_LABELS` set rather than issuing add-only `POST /labels` calls, and set `concurrency.cancel-in-progress: false` when filtered events could otherwise cancel an active sync.
-- **Shared issue parsing**: Share form/section/plugin-matching helpers via `issue-parsing.cjs`.
+- **Shared issue actions & parsing**: Apply `invalid` + comment + `not_planned` closures through `close-invalid-issue.cjs` and share form/section/plugin-matching helpers via `issue-parsing.cjs`.
 
 ## Naming & scope
 
