@@ -115,10 +115,10 @@ jobs:
           shopt -s nullglob
           WORKFLOWS=()
           for wf in .github/workflows/*.yml .github/workflows/*.yaml; do
-            [ "$(basename "$wf")" = "publish-plugins.yml" ] || [ "$(basename "$wf")" = "theme_auto_label.yml" ] && continue
+            [ "$(basename "$wf")" = "publish-plugins.yml" ] && continue
             WORKFLOWS+=("$wf")
           done
-          # Ignore pre-existing upstream workflow notices unrelated to PR changes:
+          # Ignore pre-existing upstream workflow notice unrelated to PR changes:
           # - generate-issue-index.yml uses concurrency.queue (beta/unsupported in actionlint schema)
           "$BIN_DIR/actionlint" \
             -ignore 'unexpected key "queue" for "concurrency" section' \
@@ -127,9 +127,4 @@ jobs:
             "$BIN_DIR/actionlint" \
               -ignore 'SC2086:info:1:29: Double quote to prevent globbing and word splitting' \
               .github/workflows/publish-plugins.yml
-          fi
-          if [ -f .github/workflows/theme_auto_label.yml ]; then
-            "$BIN_DIR/actionlint" \
-              -ignore 'SC2086:info:' \
-              .github/workflows/theme_auto_label.yml
           fi

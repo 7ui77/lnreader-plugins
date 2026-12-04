@@ -25,9 +25,10 @@ Review-time standards for LNReader plugins and repository tooling. Automated che
 
 ## GitHub workflows & scripts
 
-- **Live-issue & concurrency safety**: Auto-close workflows (`issue_moderator.yml`) must fetch the live GitHub issue before deciding to close.
-- **Managed label reconciliation & concurrency**: Workflows triggered on `issues.edited` or `issues.labeled` that apply managed labels (`language: *`, `plugin: *`, `severity: *`) must reconcile (`add`/`remove`) against an explicit `MANAGED_*_LABELS` set rather than issuing add-only `POST /labels` calls, and set `concurrency.cancel-in-progress: false` when filtered events could otherwise cancel an active sync.
-- **Shared issue actions & parsing**: Apply `invalid` + comment + `not_planned` closures through `close-invalid-issue.cjs` and share form/section/plugin-matching helpers via `issue-parsing.cjs`.
+- **Live-issue & concurrency safety**: Auto-close workflows (`issue_moderator.yml`, `theme_auto_label.yml`) must fetch the live GitHub issue before deciding to close and set `concurrency.cancel-in-progress: false` whenever `edited` or filtered `labeled` runs (`issue_auto_label.yml`) skip checks on unchanged URLs, targets, or unrelated labels.
+- **SSRF-safe probing & reachability**: Outbound website checks and theme probes in `.github/scripts/` must reuse `site-reachability.cjs` (pre-connection DNS resolution via `resolvePublicIps` with multi-IP failover, `curl --resolve` IP pinning, and hop-by-hop redirect validation) rather than raw `curl --location`; reachability-only checks must stop at the first HTTP response (`maxRedirs: 0`) so `3xx` responses count as reachable, while theme probes follow redirects (`maxRedirs: 5`).
+- **Managed label reconciliation**: Workflows triggered on `issues.edited` or `issues.labeled` that apply managed labels (`language: *`, `theme: *`, `plugin: *`, `severity: *`) must reconcile (`add`/`remove`) against an explicit `MANAGED_*_LABELS` set rather than issuing add-only `POST /labels` calls.
+- **Shared issue actions & async subprocesses**: Apply `invalid` + comment + `not_planned` closures through `close-invalid-issue.cjs`, share form/label helpers via `issue-parsing.cjs`, and use async `child_process.execFile` (not `execFileSync`) in scripts tested against in-process `node:http` servers.
 
 ## Naming & scope
 

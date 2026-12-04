@@ -86,9 +86,7 @@ function main() {
     .sort()
     .map(name => path.join('.github', 'workflows', name));
   const standardWorkflows = workflowFiles.filter(
-    file =>
-      path.basename(file) !== 'publish-plugins.yml' &&
-      path.basename(file) !== 'theme_auto_label.yml',
+    file => path.basename(file) !== 'publish-plugins.yml',
   );
 
   if (standardWorkflows.length > 0) {
@@ -117,19 +115,6 @@ function main() {
         publishWorkflow,
       ],
       'actionlint (publish-plugins.yml)',
-    );
-  }
-
-  const themeWorkflow = path.join(
-    '.github',
-    'workflows',
-    'theme_auto_label.yml',
-  );
-  if (fs.existsSync(path.join(ROOT_DIR, themeWorkflow))) {
-    run(
-      'actionlint',
-      ['-ignore', 'SC2086:info:', themeWorkflow],
-      'actionlint (theme_auto_label.yml)',
     );
   }
 }
